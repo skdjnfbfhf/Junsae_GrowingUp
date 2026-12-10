@@ -1,23 +1,25 @@
-const WAIT_SECONDS = 15;
-const MAX_TURNS = 15;
+const WAIT_SECONDS = 10;
+const MAX_TURNS = 30;
 const IDLE_IMG_PATH = 'images/idle_bird.png';
 
 const ALL_ENDINGS = [
   { id: 'Cold_bird', title: '냉새 엔딩', hint: '온도 0 도달', img: 'images/Cold_bird.png' },
-  { id: 'Hot_bird', title: '핫새 엔딩', hint: '온도 100 도달', img: 'images/Hot_bird.png' },
-  { id: 'unlike_bird', title: '총새 엔딩 (약간 히든)', hint: '준새에게 총을 준 뒤 호감도 0', img: 'images/unlike_bird.png' },
+  { id: 'Hot_bird', title: '뜨거운 새 엔딩', hint: '온도 100 도달', img: 'images/Hot_bird.png' },
+  { id: 'unlike_bird', title: '무장 퇴거 엔딩', hint: '준새에게 총을 준 뒤 호감도 0', img: 'images/unlike_bird.png' },
   { id: 'gun_unlike_ending', title: 'NAGA (히든)', hint: '내가 총을 가진 채 호감도 0', img: 'images/gun_unlike_ending.png' },
-  { id: 'like_bird', title: '림버새 엔딩', hint: '호감도 100 도달', img: 'images/like_bird.png' },
+  { id: 'like_bird', title: '림뽜쓰 전도사', hint: '호감도 100 도달', img: 'images/like_bird.png' },
   { id: 'angry_bird', title: '극대노 엔딩', hint: '기분 0 도달', img: 'images/angry_bird.png' },
   { id: 'happy_bird', title: '따봉 준새 엔딩', hint: '기분 100 도달', img: 'images/happy_bird.png' },
-  { id: 'hurt_bird', title: '토새 엔딩', hint: '건강 0 도달', img: 'images/hurt_bird.png' },
-  { id: 'healthy_bird', title: '헬새 엔딩', hint: '건강 100 도달', img: 'images/healthy_bird.png' },
-  { id: 'menhaeRa_bird', title: '귀새 엔딩', hint: '멘헤라 0 도달', img: 'images/menhaeRa_bird.png' },
-  { id: 'menhaeRa_bird100', title: '정신병100 엔딩', hint: '멘헤라 100 도달', img: 'images/menhaeRa_bird100.png' },
-  { id: 'nomal_endingBird', title: '77ㅓ억 / 마이웨이', hint: '15턴 생존 또는 무소유 호감도 0', img: 'images/nomal_endingBird.png' },
+  { id: 'hurt_bird', title: '오바이트 엔딩', hint: '건강 0 도달', img: 'images/hurt_bird.png' },
+  { id: 'healthy_bird', title: '진정한 나의 몸', hint: '건강 100 도달', img: 'images/healthy_bird.png' },
+  { id: 'menhaeRa_bird', title: '삐짐 농담 엔딩', hint: '멘헤라 0 도달', img: 'images/menhaeRa_bird.png' },
+  { id: 'menhaeRa_bird100', title: '집착 100% 엔딩', hint: '멘헤라 100 도달', img: 'images/menhaeRa_bird100.png' },
+  { id: 'nomal_endingBird', title: '77ㅓ억 / 균형의 수호자', hint: '30턴 생존, 무소유 호감도 0, 또는 5스탯 모두 50', img: 'images/nomal_endingBird.png' },
   { id: 'Mind0_ending', title: '개화 준새날다', hint: '플레이어 정신력 0', img: 'images/Mind0_ending.png' },
   { id: 'Hp0_ending', title: '흥 돋우기 엔딩', hint: '플레이어 체력 0', img: 'images/Hp0_ending.png' },
-  { id: 'Money0_ending', title: '흙퍼먹어라 엔딩', hint: '플레이어 돈 0', img: 'images/Money0_ending.png' }
+  { id: 'Money0_ending', title: '흙퍼먹어라 엔딩', hint: '플레이어 돈 0', img: 'images/Money0_ending.png' },
+  { id: 'jong_jun', title: '종새 물리다!', hint: '소개팅에서 종새와 끝까지 성공', img: 'images/jong_jun.png' },
+  { id: 'sung_jun', title: 'Do you know python?', hint: '소개팅에서 성새와 끝까지 성공', img: 'images/sung_jun.png' }
 ];
 
 function getUnlockedEndings() {
@@ -73,6 +75,7 @@ function openEndingDex() {
 
 let nickname = '';
 let currentTurn = 1;
+let unusedStoryIndices = [];
 let historyLogs = [];
 let typingTimer = null;
 let waitTimer = null;
@@ -199,8 +202,9 @@ function resetGame() {
   clearInterval(waitTimer);
   clearInterval(chaosTimer);
   clearInterval(randomMsgTimer);
-  stopPhoneGames();
+  stopAllPhoneTimers();
   stopPhoneHiddenTimer();
+  if (typeof resetDatingState === 'function') resetDatingState();
 
   isGameEnded = false;
   hasBirdGun = false;
@@ -287,7 +291,14 @@ function loadTurn(turn) {
   waitStatusMsg.textContent = '준새가 눈을 굴리며 당신을 관찰합니다...';
   waitTimerBox.classList.remove('hidden');
 
-  const data = storyTurns[turn - 1];
+  // 40개 스토리 중 겹치지 않게 랜덤 선택
+  if (unusedStoryIndices.length === 0) {
+    unusedStoryIndices = storyTurns.map((_, idx) => idx);
+  }
+  const randPick = Math.floor(Math.random() * unusedStoryIndices.length);
+  const storyIdx = unusedStoryIndices.splice(randPick, 1)[0];
+  const data = storyTurns[storyIdx];
+
   currentTurnDialogue = data.text.replaceAll('{name}', nickname);
 
   historyLogs.push({ type: 'bird', text: `[${turn}턴] 🐦‍⬛: ${currentTurnDialogue.replace('\n', ' ')}` });
@@ -297,6 +308,7 @@ function loadTurn(turn) {
   if (window.sfx) sfx.bird();
   typeParagraphs(dialogueText, currentTurnDialogue.split('\n'));
 }
+
 
 function typeParagraphs(containerEl, lines, onComplete, onLineStart) {
   clearInterval(typingTimer);
@@ -404,6 +416,7 @@ function showStatDeltas(eff) {
     });
   }, 3000);
 }
+
 function handleChoice(choiceObj) {
   isTempDialogueActive = false;
   dialogueBox.style.cursor = 'default';
@@ -443,6 +456,20 @@ function handleChoice(choiceObj) {
     setTimeout(() => {
       if (checkImmediateEndings()) return;
 
+      if (
+        stats.temp === 50 &&
+        stats.affection === 50 &&
+        stats.mood === 50 &&
+        stats.health === 50 &&
+        stats.menhera === 50
+      ) {
+        triggerEnding('nomal_endingBird', 'images/nomal_endingBird.png', [
+          `모든 것이 완벽한 균형을 이루었다...`,
+          `77ㅓ억 잘 놀다 갑니다잉~?`
+        ]);
+        return;
+      }
+
       if (currentTurn >= MAX_TURNS) {
         triggerEnding('nomal_endingBird', 'images/nomal_endingBird.png', [`77ㅓ억 잘 놀다 갑니다잉~?`]);
         return;
@@ -453,7 +480,6 @@ function handleChoice(choiceObj) {
     }, 1100);
   });
 }
-
 function checkImmediateEndings() {
   if (isGameEnded) return true;
 
@@ -497,7 +523,7 @@ function checkImmediateEndings() {
     return true;
   }
   if (stats.menhera <= 0) { triggerEnding('menhaeRa_bird', 'images/menhaeRa_bird.png', [`${nickname}, 나 어때보여???`, `대답 안 해줄거야? ㅠㅠ 나 삐진다? 농담~!`]); return true; }
-    if (stats.menhera >= 100) {
+  if (stats.menhera >= 100) {
     triggerEnding(
       'menhaeRa_bird100',
       'images/menhaeRa_bird100.png',
@@ -505,7 +531,6 @@ function checkImmediateEndings() {
     );
     return true;
   }
-
   if (stats.mental <= 0) {
     triggerEnding('Mind0_ending', 'images/Mind0_ending.png', [
       `${nickname}, 이리 폐인이 되다니..`,
@@ -531,13 +556,13 @@ function triggerEnding(badgeName, imgPath, linesArray, onLineChange) {
   clearInterval(waitTimer);
   clearInterval(chaosTimer);
   clearInterval(randomMsgTimer);
-  stopPhoneGames();
+  stopAllPhoneTimers();
   stopPhoneHiddenTimer();
 
   if (window.sfx) {
     if (badgeName === 'gun_unlike_ending') {
       sfx.gunshot();
-    } else if (['like_bird', 'happy_bird', 'healthy_bird', 'nomal_endingBird'].includes(badgeName)) {
+    } else if (['like_bird', 'happy_bird', 'healthy_bird', 'nomal_endingBird', 'jong_jun', 'sung_jun'].includes(badgeName)) {
       sfx.fanfare();
     } else {
       sfx.shock();
@@ -602,13 +627,19 @@ window.cheat = {
   skip: () => {
     clearInterval(waitTimer);
     waitTimerBox.classList.add('hidden');
-    renderChoiceButtons(storyTurns[currentTurn - 1]);
+    renderChoiceButtons(storyTurns[(currentTurn - 1) % storyTurns.length]);
   },
   turn: (n) => {
-    if (n >= 1 && n <= MAX_TURNS) { currentTurn = n; loadTurn(currentTurn); }
+    if (n >= 1 && n <= MAX_TURNS) {
+      currentTurn = n;
+      loadTurn(currentTurn);
+    }
   },
   stat: (key, value) => {
-    if (key in stats) { stats[key] = value; updateStatusUI(); }
+    if (key in stats) {
+      stats[key] = value;
+      updateStatusUI();
+    }
   },
   msg: () => {
     stats.money += 100;
@@ -634,6 +665,14 @@ window.cheat = {
     else if (name === 'mind0') stats.mental = 0;
     else if (name === 'hp0') stats.hp = 0;
     else if (name === 'money0') stats.money = 0;
+    else if (name === 'jong') {
+      triggerEnding('jong_jun', 'images/jong_jun.png', ['물지말라고? 명령하지마라라ㅏ!!!!', '와그작']);
+      return;
+    }
+    else if (name === 'sung') {
+      triggerEnding('sung_jun', 'images/sung_jun.png', ['아 그마아ㅏㄴ..', '파이썬 15시간이나 했잖아..', '더이상 무리야ㅏ...']);
+      return;
+    }
     checkImmediateEndings();
   }
 };

@@ -1,0 +1,84 @@
+/* 📱 폰 앱 화면 전환 */
+.phone-app-view { display: none; }
+.phone-app-view.active { display: block; }
+.phone-app-view h4 { margin: 0 0 6px 0; font-size: 15px; }
+
+/* 홈 화면: 가로 3열 앱 아이콘 그리드 */
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 8px;
+  padding: 14px 4px;
+}
+.app-icon-btn span { text-align: center; line-height: 1.3; }
+.app-icon-box { position: relative; }
+
+/* 소개팅 앱 */
+.dating-bg {
+  background: #fff1f2;
+  border-radius: 14px;
+  padding: 10px;
+}
+.dating-chat-log { max-height: 230px; scroll-behavior: smooth; }
+.dating-cd-label {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #b45309;
+}
+.dating-cd-label.ready { color: #16a34a; }
+.chat-card .dating-choices button,
+.dating-choices button {
+  white-space: normal;
+  line-height: 1.35;
+}
+.dating-choices button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #777;
+}
+
+/* 하단 홈 바 버튼 */
+.phone-home-btn { font-size: 16px; padding: 4px 36px; }
+
+/* 📈 주식 앱 */
+.stock-news {
+  background: #fef9c3;
+  border: 2px solid #222;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.stock-summary {
+  background: #fff;
+  border: 2px dashed #888;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.stock-card {
+  background: #fff;
+  border: 2px solid #222;
+  border-radius: 14px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+}
+.stock-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.stock-price { font-size: 16px; font-weight: 900; }
+.stock-mid { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.stock-spark { width: 100%; height: 30px; background: #f8fafc; border-radius: 6px; }
+.stock-chg { font-size: 12px; font-weight: bold; white-space: nowrap; }
+.stock-hold { font-size: 11px; color: #555; margin-bottom: 6px; }
+.stock-actions { display: flex; gap: 5px; }
+.stock-actions button { flex: 1; padding: 6px 4px; font-size: 11px; }
+.stock-buy { background: #dc2626; }
+.stock-buy:hover { background: #b91c1c; }
+.stock-sell { background: #2563eb; }
+.stock-sell:hover { background: #1d4ed8; }
+.up { color: #dc2626; }
+.down { color: #2563eb; }
+.stock-note { font-size: 10px; color: #777; margin: 4px 0 0; }

@@ -13,7 +13,6 @@ window.sfx = {
     const btn = document.getElementById('muteBtn');
     if (btn) btn.textContent = isMuted ? '🔇 음소거' : '🔊 소리켬';
   },
-
   type: () => {
     if (isMuted) return;
     ensureAudio();
@@ -28,7 +27,6 @@ window.sfx = {
     osc.start();
     osc.stop(audioCtx.currentTime + 0.03);
   },
-
   bird: () => {
     if (isMuted) return;
     ensureAudio();
@@ -45,8 +43,6 @@ window.sfx = {
     osc.start(now);
     osc.stop(now + 0.2);
   },
-
-  // 미니게임 옥수수 클릭 뿅! 소리
   pop: () => {
     if (isMuted) return;
     ensureAudio();
@@ -63,8 +59,6 @@ window.sfx = {
     osc.start(now);
     osc.stop(now + 0.09);
   },
-
-  // 힐링게임 타이밍 적중 띵동! 소리
   ding: () => {
     if (isMuted) return;
     ensureAudio();
@@ -81,8 +75,6 @@ window.sfx = {
     osc.start(now);
     osc.stop(now + 0.25);
   },
-
-  // 미니게임 실패 삐빅! 부저음
   buzz: () => {
     if (isMuted) return;
     ensureAudio();
@@ -99,7 +91,6 @@ window.sfx = {
     osc.start(now);
     osc.stop(now + 0.3);
   },
-
   shock: () => {
     if (isMuted) return;
     ensureAudio();
@@ -116,7 +107,6 @@ window.sfx = {
     osc.start(now);
     osc.stop(now + 0.7);
   },
-
   fanfare: () => {
     if (isMuted) return;
     ensureAudio();
@@ -135,7 +125,6 @@ window.sfx = {
       osc.stop(now + 0.35);
     });
   },
-
   gunshot: () => {
     if (isMuted) return;
     ensureAudio();
@@ -148,16 +137,13 @@ window.sfx = {
     }
     const noise = audioCtx.createBufferSource();
     noise.buffer = buffer;
-
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(1400, now);
     filter.frequency.exponentialRampToValueAtTime(120, now + 0.4);
-
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(0.45, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
